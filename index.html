@@ -1,56 +1,751 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tamami Iker — Portfolio BUT R&T | Cybersécurité</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TAMAMI IKER // BUT R&amp;T — Cybersécurité</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; line-height: 1.6; padding: 2rem 1rem; }
-    .container { max-width: 800px; margin: 0 auto; }
-    header { background: #1e293b; padding: 2.5rem; border-radius: 14px; border: 1px solid #334155; margin-bottom: 1.5rem; }
-    h1 { font-size: 2rem; margin-bottom: 0.4rem; }
-    .subtitle { color: #38bdf8; font-weight: 600; margin-bottom: 1rem; }
-    .btns { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 1.2rem; }
-    .btn { text-decoration: none; padding: 0.65rem 1.2rem; border-radius: 8px; font-weight: 600; font-size: 0.95rem; }
-    .btn-primary { background: #0284c7; color: #fff; }
-    .btn-secondary { background: #334155; color: #f8fafc; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
-    .card { background: #1e293b; padding: 1.5rem; border-radius: 12px; border: 1px solid #334155; }
-    .card h2 { font-size: 1.1rem; color: #38bdf8; margin-bottom: 0.5rem; }
-    footer { text-align: center; margin-top: 2rem; color: #94a3b8; font-size: 0.85rem; }
+    :root {
+      --bg: #050811;
+      --surface: rgba(13, 20, 38, 0.78);
+      --surface-hover: rgba(20, 31, 58, 0.95);
+      --border: rgba(56, 189, 248, 0.22);
+      --border-bright: rgba(34, 211, 238, 0.65);
+      --cyan: #22d3ee;
+      --green: #10b981;
+      --violet: #818cf8;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Barre de progression en haut */
+    #scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--green), var(--violet));
+      z-index: 100;
+      box-shadow: 0 0 12px var(--cyan);
+      transition: width 0.08s linear;
+    }
+
+    /* Grille réseau animée + halo qui suit la souris */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    #cursor-glow {
+      position: fixed;
+      width: 460px;
+      height: 460px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.13) 0%, rgba(16, 185, 129, 0.05) 40%, transparent 70%);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: -1;
+      transition: opacity 0.25s ease;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    /* Topbar style HUD */
+    nav.topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 0.85rem 1.25rem;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 2rem;
+      position: sticky;
+      top: 12px;
+      z-index: 50;
+    }
+
+    .brand {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: #fff;
+      background: rgba(34, 211, 238, 0.12);
+    }
+
+    /* Hero section */
+    .hero {
+      position: relative;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 2.5rem 2rem;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: 22px;
+      padding: 1px;
+      background: linear-gradient(120deg, rgba(34, 211, 238, 0.45), transparent 40%, rgba(129, 140, 248, 0.35));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-family: ui-monospace, monospace;
+      font-size: 0.78rem;
+      color: var(--green);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 5vw, 3.3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      background: linear-gradient(90deg, #ffffff 10%, var(--cyan) 55%, var(--violet) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 0.85rem;
+    }
+
+    .typewriter-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: clamp(0.95rem, 2vw, 1.12rem);
+      color: var(--cyan);
+      min-height: 1.7em;
+      margin-bottom: 1rem;
+    }
+
+    .cursor-blink {
+      display: inline-block;
+      width: 9px;
+      height: 1.1em;
+      background: var(--cyan);
+      vertical-align: text-bottom;
+      margin-left: 3px;
+      animation: blink 0.85s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .hero p.lead {
+      color: var(--muted);
+      max-width: 68ch;
+      font-size: 1rem;
+      margin-bottom: 1.6rem;
+    }
+
+    .cta-row {
+      display: flex;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.94rem;
+      padding: 0.8rem 1.35rem;
+      border-radius: 12px;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.18s ease, box-shadow 0.22s ease, background 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #06b6d4, #2563eb);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(6, 182, 212, 0.28);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(34, 211, 238, 0.45);
+    }
+
+    .btn-ghost {
+      background: rgba(30, 41, 59, 0.75);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-bright);
+      background: rgba(30, 41, 59, 0.95);
+    }
+
+    /* Titres de section */
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin: 2.6rem 0 1.2rem;
+    }
+
+    .section-head h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-head h2 span.tag {
+      font-family: ui-monospace, monospace;
+      font-size: 0.85rem;
+      color: var(--cyan);
+    }
+
+    /* Cartes 3D interactives */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .tilt-card {
+      position: relative;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.5rem;
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      overflow: hidden;
+    }
+
+    .tilt-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(34, 211, 238, 0.16), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .tilt-card:hover {
+      border-color: var(--border-bright);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .tilt-card:hover::after {
+      opacity: 1;
+    }
+
+    .card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      margin-bottom: 1rem;
+      transform: translateZ(20px);
+    }
+
+    .tilt-card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.5rem;
+      transform: translateZ(16px);
+    }
+
+    .tilt-card p {
+      color: var(--muted);
+      font-size: 0.93rem;
+      transform: translateZ(12px);
+    }
+
+    /* Zone interactive avec onglets */
+    .interactive-panel {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.6rem;
+      margin-top: 1.25rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+      padding-bottom: 0.85rem;
+    }
+
+    .tab-btn {
+      background: rgba(30, 41, 59, 0.65);
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 0.55rem 1rem;
+      border-radius: 10px;
+      font-family: ui-monospace, monospace;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+    }
+
+    .tab-btn.active {
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.14);
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.28s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .skill-bar {
+      margin-bottom: 1rem;
+    }
+
+    .skill-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .bar-track {
+      height: 8px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan), var(--green));
+      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Apparition au scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      margin-top: 3.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-family: ui-monospace, monospace;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Tamami Iker</h1>
-      <p class="subtitle">Étudiant en 1re année de BUT Réseaux & Télécommunications (UPEC — Vitry) • Objectif Alternance Cybersécurité</p>
-      <p>Bienvenue sur ma page personnelle GitHub réalisée dans le cadre de la SAÉ 1.4. Retrouvez l'ensemble de mon parcours, mes projets techniques et mon CV sur mon portfolio WordPress.</p>
-      <div class="btns">
-        <a class="btn btn-primary" href="https://tamamiiker.wordpress.com" target="_blank">Accéder à mon Portfolio WordPress</a>
-        <a class="btn btn-secondary" href="https://github.com/tamamiiker94" target="_blank">Mon profil GitHub</a>
-      </div>
-    </header>
+  <div id="scroll-progress"></div>
+  <canvas id="bg-canvas"></canvas>
+  <div id="cursor-glow"></div>
 
-    <section class="grid">
-      <div class="card">
-        <h2>Formation</h2>
-        <p>BUT Réseaux & Télécommunications à l'IUT de Créteil-Vitry (UPEC). Bases en réseaux, systèmes, C/C++ et programmation web.</p>
+  <div class="container">
+    <nav class="topbar">
+      <div class="brand">
+        <span class="status-dot"></span>
+        <span>IKER@UPEC-RT:~#</span>
       </div>
-      <div class="card">
-        <h2>Projets techniques</h2>
-        <p>Conception d'un robot suiveur de ligne et d'un panneau solaire suiveur (Arduino, capteurs et programmation embarquée).</p>
+      <div class="nav-links">
+        <a href="#poles">Pôles</a>
+        <a href="#explorer">Interactif</a>
+        <a href="https://tamamiiker.wordpress.com" target="_blank" rel="noopener">Portfolio WP ↗</a>
+        <a href="https://github.com/tamamiiker94" target="_blank" rel="noopener">GitHub ↗</a>
       </div>
-      <div class="card">
-        <h2>Objectif 2e année</h2>
-        <p>Recherche d'une alternance en cybersécurité / administration réseaux pour monter en compétence sur le terrain.</p>
+    </nav>
+
+    <section class="hero reveal">
+      <div class="badge">● SAÉ 1.4 // RECHERCHE ALTERNANCE 2E ANNÉE</div>
+      <h1>Tamami Iker</h1>
+      <div class="typewriter-box">
+        <span id="typewriter"></span><span class="cursor-blink"></span>
+      </div>
+      <p class="lead">
+        Étudiant en 1re année de <strong>BUT Réseaux &amp; Télécommunications</strong> à l'UPEC (Vitry).
+        Passionné par les infrastructures réseau, l'embarqué et la <strong>cybersécurité</strong>.
+        Retrouvez mon portfolio complet bilingue, mon CV et mes articles sur WordPress.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://tamamiiker.wordpress.com" target="_blank" rel="noopener">
+          Ouvrir mon Portfolio WordPress
+        </a>
+        <a class="btn btn-ghost" href="https://tamamiiker.wordpress.com/about-me/" target="_blank" rel="noopener">
+          Voir mon CV &amp; Profil
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/tamamiiker94" target="_blank" rel="noopener">
+          Profil GitHub
+        </a>
+      </div>
+    </section>
+
+    <div id="poles" class="section-head reveal">
+      <h2><span class="tag">01 /</span> Trois axes clés</h2>
+      <span style="color: var(--muted); font-size: 0.88rem;">Passe la souris sur les cartes</span>
+    </div>
+
+    <section class="grid-3">
+      <article class="tilt-card reveal">
+        <div class="card-icon">R&amp;T</div>
+        <h3>Formation UPEC Vitry</h3>
+        <p>
+          BUT Réseaux &amp; Télécommunications : architecture réseau, systèmes Linux/Windows,
+          bases de sécurité et programmation C/C++ / web.
+        </p>
+      </article>
+
+      <article class="tilt-card reveal">
+        <div class="card-icon">&lt;/&gt;</div>
+        <h3>Projets Techniques</h3>
+        <p>
+          Conception et programmation d'un robot suiveur de ligne et d'un panneau solaire
+          suiveur avec capteurs et logique embarquée.
+        </p>
+      </article>
+
+      <article class="tilt-card reveal">
+        <div class="card-icon">SEC</div>
+        <h3>Cap Cybersécurité</h3>
+        <p>
+          Objectif alternance en 2e année pour renforcer mes compétences en administration
+          réseau, durcissement système et sécurité opérationnelle.
+        </p>
+      </article>
+    </section>
+
+    <div id="explorer" class="section-head reveal">
+      <h2><span class="tag">02 /</span> Module interactif</h2>
+      <span style="color: var(--muted); font-size: 0.88rem;">Clique sur un onglet</span>
+    </div>
+
+    <section class="interactive-panel reveal">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="skills" role="tab">Compétences</button>
+        <button class="tab-btn" data-tab="projects" role="tab">Projets SAÉ</button>
+        <button class="tab-btn" data-tab="sae" role="tab">Livrables SAÉ 1.4</button>
+      </div>
+
+      <div id="tab-skills" class="tab-content active">
+        <div class="skill-bar">
+          <div class="skill-meta"><span>Réseaux &amp; Télécommunications (bases)</span><span>75%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width: 75%;"></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-meta"><span>Systèmes &amp; ligne de commande</span><span>70%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width: 70%;"></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-meta"><span>Programmation (C / C++ / HTML-CSS)</span><span>72%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width: 72%;"></div></div>
+        </div>
+        <div class="skill-bar">
+          <div class="skill-meta"><span>Sensibilisation Cybersécurité</span><span>65%</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width: 65%;"></div></div>
+        </div>
+      </div>
+
+      <div id="tab-projects" class="tab-content">
+        <p style="color: var(--muted); margin-bottom: 0.9rem;">
+          Détails complets disponibles dans la rubrique <strong>Experiences</strong> du portfolio WordPress :
+        </p>
+        <ul style="padding-left: 1.2rem; display: grid; gap: 0.6rem; color: var(--text);">
+          <li><strong>Robot suiveur de ligne :</strong> détection optique, asservissement et tests sur piste.</li>
+          <li><strong>Panneau solaire suiveur :</strong> suivi de luminosité et optimisation de l'orientation.</li>
+          <li><strong>Portfolio numérique SAÉ 1.4 :</strong> site bilingue FR/EN, CV PDF, blog et mentions légales.</li>
+        </ul>
+      </div>
+
+      <div id="tab-sae" class="tab-content">
+        <ul style="padding-left: 1.2rem; display: grid; gap: 0.6rem; color: var(--text);">
+          <li><strong>Portfolio WordPress :</strong> <code>tamamiiker.wordpress.com</code></li>
+          <li><strong>Page GitHub Pages :</strong> hébergement HTML interactif</li>
+          <li><strong>Sauvegarde XML :</strong> export WordPress versionné sur GitHub</li>
+          <li><strong>Présentation :</strong> vidéo ~3 min + démonstration orale</li>
+        </ul>
       </div>
     </section>
 
     <footer>
-      SAÉ 1.4 — Tamami Iker • Hébergé via GitHub Pages
+      TAMAMI IKER • BUT R&amp;T UPEC VITRY • SAÉ 1.4
     </footer>
   </div>
+
+  <script>
+    // Barre de progression au défilement
+    const progressBar = document.getElementById('scroll-progress');
+    window.addEventListener('scroll', () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      progressBar.style.width = `${pct}%`;
+    }, { passive: true });
+
+    // Halo lumineux suivant la souris
+    const glow = document.getElementById('cursor-glow');
+    window.addEventListener('pointermove', (e) => {
+      glow.style.left = `${e.clientX}px`;
+      glow.style.top = `${e.clientY}px`;
+    }, { passive: true });
+
+    // Grille réseau animée sur canvas
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, nodes;
+
+    function initCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      const count = Math.min(55, Math.floor((width * height) / 26000));
+      nodes = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45
+      }));
+    }
+
+    function drawNetwork() {
+      ctx.clearRect(0, 0, width, height);
+
+      // Grille subtile
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.04)';
+      ctx.lineWidth = 1;
+      const step = 48;
+      for (let x = 0; x < width; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+      }
+      for (let y = 0; y < height; y += step) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+      }
+
+      // Nœuds & connexions
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        a.x += a.vx;
+        a.y += a.vy;
+        if (a.x < 0 || a.x > width) a.vx *= -1;
+        if (a.y < 0 || a.y > height) a.vy *= -1;
+
+        ctx.fillStyle = 'rgba(34, 211, 238, 0.45)';
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const dist = Math.hypot(a.x - b.x, a.y - b.y);
+          if (dist < 130) {
+            ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - dist / 130) * 0.16})`;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(drawNetwork);
+    }
+
+    initCanvas();
+    drawNetwork();
+    window.addEventListener('resize', initCanvas);
+
+    // Effet machine à écrire
+    const phrases = [
+      'BUT Réseaux & Télécommunications • UPEC Vitry',
+      'Objectif alternance : Cybersécurité & Réseaux',
+      'Robotique embarquée • C/C++ • Administration système'
+    ];
+    const typeEl = document.getElementById('typewriter');
+    let pIndex = 0, cIndex = 0, deleting = false;
+
+    function tickTypewriter() {
+      const current = phrases[pIndex];
+      if (!deleting) {
+        typeEl.textContent = current.slice(0, ++cIndex);
+        if (cIndex === current.length) {
+          deleting = true;
+          setTimeout(tickTypewriter, 1800);
+          return;
+        }
+      } else {
+        typeEl.textContent = current.slice(0, --cIndex);
+        if (cIndex === 0) {
+          deleting = false;
+          pIndex = (pIndex + 1) % phrases.length;
+        }
+      }
+      setTimeout(tickTypewriter, deleting ? 32 : 55);
+    }
+    tickTypewriter();
+
+    // Inclinaison 3D + reflet sur les cartes
+    document.querySelectorAll('.tilt-card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const rx = ((y / rect.height) - 0.5) * -10;
+        const ry = ((x / rect.width) - 0.5) * 10;
+        card.style.setProperty('--mx', `${x}px`);
+        card.style.setProperty('--my', `${y}px`);
+        card.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+
+    // Onglets interactifs
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach((b) => b.classList.remove('active'));
+        tabContents.forEach((c) => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    // Révélation progressive au scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+  </script>
 </body>
 </html>
